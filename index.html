@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar System Planet Data Table</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Base Setup
+       ========================================================================== */
+    :root {
+      --bg-void: #050b18;
+      --bg-navy: #081229;
+      --bg-panel: #0b1836;
+      --bg-header: #0f2147;
+      --bg-row-alt: rgba(15, 33, 71, 0.42);
+      --bg-row-hover: #132c5e;
+      --bg-footer-row: #0d1d40;
+
+      --accent-glow: #38bdf8;
+      --accent-blue: #60a5fa;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border-subtle: rgba(96, 165, 250, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.4);
+
+      --text-primary: #eef4ff;
+      --text-secondary: #a3b8dc;
+      --text-muted: #7089b5;
+
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --radius-lg: 14px;
+      --radius-sm: 6px;
+      --transition-fast: 180ms ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.24), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 15%, rgba(56, 189, 248, 0.12), transparent 65%),
+        radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 34% 8%, rgba(186, 230, 253, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 72% 14%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 88% 38%, rgba(186, 230, 253, 0.35), transparent),
+        radial-gradient(1px 1px at 20% 74%, rgba(255, 255, 255, 0.3), transparent),
+        radial-gradient(1.5px 1.5px at 64% 86%, rgba(147, 197, 253, 0.35), transparent),
+        linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-void) 100%);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       Layout Shell
+       ========================================================================== */
+    .page-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2.75rem 1.5rem 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* ==========================================================================
+       Header
+       ========================================================================== */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-left: 1rem;
+      border-left: 3px solid var(--accent-glow);
+      box-shadow: -8px 0 24px -10px rgba(56, 189, 248, 0.55);
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+
+    .page-description {
+      margin: 0;
+      max-width: 68ch;
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Dashboard Table Container & Responsive Scroll Wrapper
+       ========================================================================== */
+    .table-card {
+      background: linear-gradient(180deg, rgba(15, 33, 71, 0.72) 0%, rgba(8, 18, 41, 0.94) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.06),
+        0 0 42px rgba(14, 165, 233, 0.12),
+        0 24px 48px rgba(2, 6, 23, 0.72);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) rgba(8, 18, 41, 0.8);
+    }
+
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--accent-glow);
+      outline-offset: -2px;
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: rgba(6, 13, 31, 0.9);
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+
+    /* ==========================================================================
+       Structured Data Table
+       ========================================================================== */
+    .planet-table {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.9375rem;
+    }
+
+    .planet-table caption {
+      caption-side: top;
+      text-align: left;
+      padding: 1.15rem 1.35rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(11, 24, 54, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .caption-meta {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .planet-table th,
+    .planet-table td {
+      padding: 0.95rem 1.1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    /* Column Headers */
+    .planet-table thead th {
+      background-color: var(--bg-header);
+      color: var(--accent-blue);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: inset 0 -1px 0 rgba(56, 189, 248, 0.2);
+    }
+
+    .planet-table thead th:first-child,
+    .planet-table tbody th,
+    .planet-table tfoot th {
+      text-align: left;
+    }
+
+    .col-unit {
+      display: block;
+      margin-top: 0.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Sticky Planet Name Column on Narrow Viewports */
+    .planet-table thead th:first-child,
+    .planet-table tbody th,
+    .planet-table tfoot th {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    .planet-table thead th:first-child {
+      z-index: 3;
+      background-color: var(--bg-header);
+      box-shadow: 4px 0 12px rgba(5, 11, 24, 0.35), inset 0 -1px 0 rgba(56, 189, 248, 0.2);
+    }
+
+    .planet-table tbody th {
+      background-color: var(--bg-panel);
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 4px 0 12px rgba(5, 11, 24, 0.35);
+      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .planet-table tbody tr:nth-child(even) {
+      background-color: var(--bg-row-alt);
+    }
+
+    .planet-table tbody tr:nth-child(even) th {
+      background-color: #0e1e40;
+    }
+
+    /* Numeric Data Cells */
+    .planet-table tbody td {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .planet-table tbody td.is-highlight {
+      color: var(--text-primary);
+    }
+
+    /* Row Hover Interactions */
+    .planet-table tbody tr {
+      transition: background-color var(--transition-fast);
+    }
+
+    .planet-table tbody tr:hover {
+      background-color: var(--bg-row-hover);
+    }
+
+    .planet-table tbody tr:hover th {
+      background-color: var(--bg-row-hover);
+      box-shadow:
+        inset 3px 0 0 var(--accent-glow),
+        4px 0 14px rgba(5, 11, 24, 0.45);
+      color: #ffffff;
+    }
+
+    .planet-table tbody tr:hover td {
+      color: #ffffff;
+      border-bottom-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .planet-table tbody tr:hover .planet-orb {
+      transform: scale(1.18);
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    /* Planet Identity Cell */
+    .planet-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .planet-orb {
+      position: relative;
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .orb-mercury {
+      color: #a8a29e;
+      background: radial-gradient(circle at 35% 35%, #d6d3d1, #78716c);
+      box-shadow: 0 0 8px rgba(168, 162, 158, 0.35);
+    }
+
+    .orb-venus {
+      color: #eab308;
+      background: radial-gradient(circle at 35% 35%, #fde68a, #ca8a04);
+      box-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
+    }
+
+    .orb-earth {
+      color: #38bdf8;
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #1d4ed8);
+      box-shadow: 0 0 9px rgba(56, 189, 248, 0.5);
+    }
+
+    .orb-mars {
+      color: #ef4444;
+      background: radial-gradient(circle at 35% 35%, #fca5a5, #b91c1c);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
+    }
+
+    .orb-jupiter {
+      color: #f59e0b;
+      background: linear-gradient(160deg, #fde68a 0%, #d97706 48%, #92400e 100%);
+      box-shadow: 0 0 9px rgba(245, 158, 11, 0.4);
+    }
+
+    .orb-saturn {
+      color: #fcd34d;
+      background: radial-gradient(circle at 35% 35%, #fef3c7, #b45309);
+      box-shadow: 0 0 8px rgba(252, 211, 77, 0.4);
+    }
+
+    .orb-saturn::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 7px;
+      border: 1.5px solid rgba(253, 230, 138, 0.78);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      pointer-events: none;
+    }
+
+    .orb-uranus {
+      color: #67e8f9;
+      background: radial-gradient(circle at 35% 35%, #cffafe, #0891b2);
+      box-shadow: 0 0 8px rgba(103, 232, 249, 0.45);
+    }
+
+    .orb-neptune {
+      color: #3b82f6;
+      background: radial-gradient(circle at 35% 35%, #93c5fd, #1e40af);
+      box-shadow: 0 0 9px rgba(59, 130, 246, 0.5);
+    }
+
+    .planet-name-group {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .planet-type {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    /* Table Footer Summary Row */
+    .planet-table tfoot tr {
+      background-color: var(--bg-footer-row);
+    }
+
+    .planet-table tfoot th,
+    .planet-table tfoot td {
+      border-top: 1px solid var(--border-strong);
+      border-bottom: none;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .planet-table tfoot th {
+      background-color: var(--bg-footer-row);
+      color: var(--accent-glow);
+      box-shadow: 4px 0 12px rgba(5, 11, 24, 0.35);
+    }
+
+    .planet-table tfoot td {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       Scroll Hint & Page Footer
+       ========================================================================== */
+    .scroll-hint {
+      display: none;
+      margin: 0;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.8rem;
+      color: var(--accent-blue);
+      background: rgba(15, 33, 71, 0.55);
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.825rem;
+      color: var(--text-muted);
+    }
+
+    .page-footer p {
+      margin: 0;
+    }
+
+    .footer-note {
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Responsive & Accessibility Adjustments
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .scroll-hint {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 1.75rem 1rem 1.5rem;
+        gap: 1.25rem;
+      }
+
+      .planet-table th,
+      .planet-table td {
+        padding: 0.82rem 0.9rem;
+      }
+
+      .planet-table caption {
+        padding: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .planet-table tbody tr,
+      .planet-table tbody th,
+      .planet-table tbody td,
+      .planet-orb {
+        transition: none;
+      }
+
+      .planet-table tbody tr:hover .planet-orb {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="page-header">
+      <h1 class="page-title">Solar System Planet Data</h1>
+      <p class="page-description">
+        Physical, gravitational, and orbital metrics for all eight planets in our solar system, ordered outward from the Sun.
+      </p>
+    </header>
+
+    <main>
+      <section class="table-card" aria-label="Planetary data dashboard">
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Scrollable planetary data table"
+        >
+          <table class="planet-table">
+            <caption>
+              Planetary Reference Ledger
+              <span class="caption-meta">
+                Standardized equatorial diameters, mean densities, surface gravities, solar day lengths, and semi-major orbital distances
+              </span>
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">
+                  Planet
+                  <span class="col-unit">Classification</span>
+                </th>
+                <th scope="col">
+                  Mass
+                  <span class="col-unit">10&#178;&#8308; kg</span>
+                </th>
+                <th scope="col">
+                  Diameter
+                  <span class="col-unit">km</span>
+                </th>
+                <th scope="col">
+                  Density
+                  <span class="col-unit">kg/m&#179;</span>
+                </th>
+                <th scope="col">
+                  Gravity
+                  <span class="col-unit">m/s&#178;</span>
+                </th>
+                <th scope="col">
+                  Day Length
+                  <span class="col-unit">hours</span>
+                </th>
+                <th scope="col">
+                  Distance from Sun
+                  <span class="col-unit">10&#8310; km</span>
+                </th>
+                <th scope="col">
+                  Moons
+                  <span class="col-unit">confirmed</span>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-mercury" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Mercury</span>
+                      <span class="planet-type">Terrestrial</span>
+                    </div>
+                  </div>
+                </th>
+                <td>0.330</td>
+                <td>4,879</td>
+                <td>5,429</td>
+                <td>3.7</td>
+                <td>4,222.6</td>
+                <td>57.9</td>
+                <td>0</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-venus" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Venus</span>
+                      <span class="planet-type">Terrestrial</span>
+                    </div>
+                  </div>
+                </th>
+                <td>4.87</td>
+                <td>12,104</td>
+                <td>5,243</td>
+                <td>8.9</td>
+                <td>2,802.0</td>
+                <td>108.2</td>
+                <td>0</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-earth" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Earth</span>
+                      <span class="planet-type">Terrestrial</span>
+                    </div>
+                  </div>
+                </th>
+                <td class="is-highlight">5.97</td>
+                <td class="is-highlight">12,756</td>
+                <td class="is-highlight">5,514</td>
+                <td class="is-highlight">9.8</td>
+                <td class="is-highlight">24.0</td>
+                <td class="is-highlight">149.6</td>
+                <td class="is-highlight">1</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-mars" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Mars</span>
+                      <span class="planet-type">Terrestrial</span>
+                    </div>
+                  </div>
+                </th>
+                <td>0.642</td>
+                <td>6,792</td>
+                <td>3,934</td>
+                <td>3.7</td>
+                <td>24.7</td>
+                <td>228.0</td>
+                <td>2</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-jupiter" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Jupiter</span>
+                      <span class="planet-type">Gas Giant</span>
+                    </div>
+                  </div>
+                </th>
+                <td>1,898</td>
+                <td>142,984</td>
+                <td>1,326</td>
+                <td>23.1</td>
+                <td>9.9</td>
+                <td>778.5</td>
+                <td>95</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-saturn" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Saturn</span>
+                      <span class="planet-type">Gas Giant</span>
+                    </div>
+                  </div>
+                </th>
+                <td>568</td>
+                <td>120,536</td>
+                <td>687</td>
+                <td>9.0</td>
+                <td>10.7</td>
+                <td>1,432.0</td>
+                <td>146</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-uranus" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Uranus</span>
+                      <span class="planet-type">Ice Giant</span>
+                    </div>
+                  </div>
+                </th>
+                <td>86.8</td>
+                <td>51,118</td>
+                <td>1,270</td>
+                <td>8.7</td>
+                <td>17.2</td>
+                <td>2,867.0</td>
+                <td>28</td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="planet-cell">
+                    <span class="planet-orb orb-neptune" aria-hidden="true"></span>
+                    <div class="planet-name-group">
+                      <span>Neptune</span>
+                      <span class="planet-type">Ice Giant</span>
+                    </div>
+                  </div>
+                </th>
+                <td>102</td>
+                <td>49,528</td>
+                <td>1,638</td>
+                <td>11.0</td>
+                <td>16.1</td>
+                <td>4,515.0</td>
+                <td>16</td>
+              </tr>
+            </tbody>
+
+            <tfoot>
+              <tr>
+                <th scope="row">System Summary (8 Planets)</th>
+                <td>2,666.6 total</td>
+                <td>4,879 – 142,984</td>
+                <td>687 – 5,514</td>
+                <td>3.7 – 23.1</td>
+                <td>9.9 – 4,222.6</td>
+                <td>57.9 – 4,515.0</td>
+                <td>288 total</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="scroll-hint" aria-hidden="true">
+          Swipe horizontally to inspect all planetary metrics &rarr;
+        </p>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p class="footer-note">
+        Data reference: NASA Goddard Space Flight Center Planetary Fact Sheet (solar day lengths in Earth hours; gas/ice giant gravity measured at 1 bar pressure level).
+      </p>
+      <p>Solar System Telemetry &bull; Pure HTML &amp; CSS</p>
+    </footer>
+  </div>
+</body>
+</html>
