@@ -86,27 +86,41 @@
        Header
        ========================================================================== */
     .page-header {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
-      padding-left: 1rem;
-      border-left: 3px solid var(--accent-glow);
-      box-shadow: -8px 0 24px -10px rgba(56, 189, 248, 0.55);
+      align-items: center;
+      text-align: center;
+      gap: 0.7rem;
+      padding: 0.5rem 0 1.25rem;
+    }
+
+    .page-header::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(260px, 65%);
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
     }
 
     .page-title {
       margin: 0;
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.15;
       color: var(--text-primary);
-      text-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+      text-shadow: 0 0 32px rgba(56, 189, 248, 0.32);
     }
 
     .page-description {
       margin: 0;
-      max-width: 68ch;
+      max-width: 60ch;
       font-size: 1rem;
       color: var(--text-secondary);
     }
