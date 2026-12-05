@@ -407,8 +407,14 @@
       color: var(--text-primary);
     }
 
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
     /* ==========================================================================
-       Scroll Hint & Page Footer
+       Scroll Hint, General Facts & Page Footer
        ========================================================================== */
     .scroll-hint {
       display: none;
@@ -419,6 +425,63 @@
       background: rgba(15, 33, 71, 0.55);
       border-top: 1px solid var(--border-subtle);
       text-align: center;
+    }
+
+    .facts-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .facts-heading {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .facts-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .fact-item {
+      padding: 1rem 1.15rem;
+      background: rgba(11, 24, 54, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .fact-item:hover {
+      background: rgba(15, 33, 71, 0.85);
+      border-color: var(--border-strong);
+    }
+
+    .fact-title {
+      margin: 0 0 0.35rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .fact-text {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .fact-metric {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
     }
 
     .page-footer {
@@ -475,7 +538,8 @@
       .planet-table tbody tr,
       .planet-table tbody th,
       .planet-table tbody td,
-      .planet-orb {
+      .planet-orb,
+      .fact-item {
         transition: none;
       }
 
@@ -719,6 +783,36 @@
         <p class="scroll-hint" aria-hidden="true">
           Swipe horizontally to inspect all planetary metrics &rarr;
         </p>
+      </section>
+
+      <section class="facts-section" aria-labelledby="facts-heading">
+        <h2 id="facts-heading" class="facts-heading">General Solar System Facts</h2>
+        <ul class="facts-grid">
+          <li class="fact-item">
+            <h3 class="fact-title">Dominant Planetary Mass</h3>
+            <p class="fact-text">
+              Jupiter (<span class="fact-metric">1,898 &times; 10&#178;&#8308; kg</span>) holds over <span class="fact-metric">71%</span> of all planetary mass combined—more than twice that of the other seven planets together.
+            </p>
+          </li>
+          <li class="fact-item">
+            <h3 class="fact-title">Least Dense World</h3>
+            <p class="fact-text">
+              Saturn has a mean density of <span class="fact-metric">687 kg/m&#179;</span>, lower than liquid water (<span class="fact-metric">1,000 kg/m&#179;</span>), because it consists mostly of hydrogen and helium.
+            </p>
+          </li>
+          <li class="fact-item">
+            <h3 class="fact-title">Extreme Solar Days</h3>
+            <p class="fact-text">
+              Mercury&rsquo;s solar day lasts <span class="fact-metric">4,222.6 hrs</span> due to its 3:2 spin&ndash;orbit resonance, while Venus spins backward with a <span class="fact-metric">2,802.0 hr</span> day.
+            </p>
+          </li>
+          <li class="fact-item">
+            <h3 class="fact-title">Fastest Spin &amp; Highest Gravity</h3>
+            <p class="fact-text">
+              Jupiter completes a day in just <span class="fact-metric">9.9 hrs</span> and exhibits the strongest gravity among planets at <span class="fact-metric">23.1 m/s&#178;</span>.
+            </p>
+          </li>
+        </ul>
       </section>
     </main>
 
